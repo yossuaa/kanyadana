@@ -259,9 +259,35 @@ export default function Home() {
   }
 
   function removeFromBoard(instanceId: string) {
+    const removedItem = boardItems.find(
+      (item) => item.instanceId === instanceId,
+    );
+    if (!removedItem) return;
+
     setBoardItems((current) =>
       current.filter((item) => item.instanceId !== instanceId),
     );
+
+    setCart((current) =>
+      current
+        .map((item) =>
+          item.id === removedItem.product.id
+            ? { ...item, quantity: item.quantity - 1 }
+            : item,
+        )
+        .filter((item) => item.quantity > 0),
+    );
+
+    setQuantityDrafts((current) => {
+      const next = { ...current };
+      const cartItem = cart.find((item) => item.id === removedItem.product.id);
+      if (cartItem && cartItem.quantity > 1) {
+        next[removedItem.product.id] = String(cartItem.quantity - 1);
+      } else {
+        delete next[removedItem.product.id];
+      }
+      return next;
+    });
   }
 
   function moveBoardItem(
@@ -322,11 +348,11 @@ export default function Home() {
         transition={{ duration: 0.8, ease: "easeOut" }}
         className="fixed top-0 z-40 w-full border-b border-chocolate/10 bg-ivory/90 backdrop-blur-xl"
       >
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-5 md:px-10 md:py-4">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-2 sm:px-5 sm:py-2.5 md:px-10 md:py-2.5">
           <motion.a
             href="#home"
             whileHover={{ scale: 1.04 }}
-            className="whitespace-nowrap font-serif text-3xl sm:text-4xl"
+            className="whitespace-nowrap font-serif text-2xl sm:text-3xl"
           >
             Kanyadana
           </motion.a>
@@ -362,7 +388,7 @@ export default function Home() {
                 setDrawer(true);
                 setInvoice(false);
               }}
-              className="relative rounded-full border border-chocolate/20 p-2.5 transition hover:bg-beige sm:p-3"
+              className="relative rounded-full border border-chocolate/20 p-2 transition hover:bg-beige sm:p-2.5"
               aria-label="Buka keranjang"
             >
               <ShoppingBag size={18} />
@@ -406,8 +432,121 @@ export default function Home() {
       {/* HERO */}
       <section
         id="home"
-        className="relative flex min-h-[calc(100svh-76px)] items-center px-5 pb-10 pt-24 sm:px-6 md:px-12 md:pb-8 md:pt-24"
+        className="relative isolate flex min-h-[100svh] items-center overflow-hidden px-5 pb-20 pt-24 sm:px-6 sm:pb-24 md:px-12 md:pb-28 md:pt-24"
       >
+        {/* Full-height hero background image, blended softly into the page */}
+        <motion.div
+          aria-hidden="true"
+          initial={{ opacity: 0, scale: 1.04 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 1.4, ease: "easeOut" }}
+          className="pointer-events-none absolute inset-0 z-0 md:inset-y-0 md:left-[32%] md:right-0"
+        >
+          <Image
+            src="/images/kanyadana.png"
+            alt=""
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover object-[58%_center] opacity-[0.34] [mask-image:linear-gradient(to_bottom,transparent_0%,black_10%,black_76%,transparent_100%)] md:object-center md:opacity-100 md:[mask-image:linear-gradient(to_right,transparent_0%,rgba(0,0,0,0.12)_8%,black_38%,black_100%)]"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-cream/75 via-cream/35 to-cream/95 md:bg-gradient-to-r md:from-cream md:via-cream/45 md:to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-b from-transparent via-cream/65 to-cream md:h-44" />
+        </motion.div>
+
+        {/* Decorative brand flourishes */}
+        <motion.div
+          aria-hidden="true"
+          className="pointer-events-none absolute -left-5 top-[17%] z-0 h-24 w-24 opacity-[0.16] sm:left-[2%] sm:h-32 sm:w-32"
+          animate={{ rotate: [0, 18, 0], y: [0, -12, 0] }}
+          transition={{ duration: 13, repeat: Infinity, ease: "easeInOut" }}
+        >
+          <Image
+            src="/images/spiral.png"
+            alt=""
+            fill
+            className="object-contain"
+          />
+        </motion.div>
+        <motion.div
+          aria-hidden="true"
+          className="pointer-events-none absolute right-[2%] top-[12%] z-0 h-16 w-16 opacity-[0.13] sm:right-[8%] sm:h-24 sm:w-24"
+          animate={{ rotate: [0, -14, 0], y: [0, 14, 0] }}
+          transition={{ duration: 11, repeat: Infinity, ease: "easeInOut" }}
+        >
+          <Image
+            src="/images/blink.png"
+            alt=""
+            fill
+            className="object-contain"
+          />
+        </motion.div>
+        <motion.div
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-[8%] right-[5%] z-0 h-20 w-20 opacity-[0.12] sm:bottom-[12%] sm:right-[18%] sm:h-28 sm:w-28"
+          animate={{ rotate: [0, 12, 0], x: [0, 8, 0] }}
+          transition={{ duration: 15, repeat: Infinity, ease: "easeInOut" }}
+        >
+          <Image
+            src="/images/spiral.png"
+            alt=""
+            fill
+            className="object-contain"
+          />
+        </motion.div>
+        <motion.div
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-[18%] left-[38%] z-0 h-12 w-12 opacity-[0.12] sm:left-[45%] sm:h-16 sm:w-16"
+          animate={{ rotate: [0, -20, 0], y: [0, -9, 0] }}
+          transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
+        >
+          <Image
+            src="/images/blink.png"
+            alt=""
+            fill
+            className="object-contain"
+          />
+        </motion.div>
+        <motion.div
+          aria-hidden="true"
+          className="pointer-events-none absolute left-[8%] bottom-[12%] z-[1] h-10 w-10 opacity-[0.13] sm:h-14 sm:w-14 md:left-[43%] md:bottom-[14%]"
+          animate={{ rotate: [0, 25, 0], scale: [1, 1.08, 1] }}
+          transition={{ duration: 17, repeat: Infinity, ease: "easeInOut" }}
+        >
+          <Image
+            src="/images/blink.png"
+            alt=""
+            fill
+            className="object-contain"
+          />
+        </motion.div>
+        <motion.div
+          aria-hidden="true"
+          className="pointer-events-none absolute right-[7%] top-[42%] z-[1] h-14 w-14 opacity-[0.12] sm:h-20 sm:w-20 md:right-[4%] md:top-[28%]"
+          animate={{ rotate: [0, -22, 0], y: [0, 12, 0] }}
+          transition={{ duration: 19, repeat: Infinity, ease: "easeInOut" }}
+        >
+          <Image
+            src="/images/spiral.png"
+            alt=""
+            fill
+            className="object-contain"
+          />
+        </motion.div>
+        <motion.div
+          aria-hidden="true"
+          className="pointer-events-none absolute right-[22%] bottom-[7%] z-[1] h-9 w-9 opacity-[0.11] sm:h-12 sm:w-12"
+          animate={{ rotate: [0, 18, 0], x: [0, -7, 0] }}
+          transition={{ duration: 16, repeat: Infinity, ease: "easeInOut" }}
+        >
+          <Image
+            src="/images/blink.png"
+            alt=""
+            fill
+            className="object-contain"
+          />
+        </motion.div>
+
         <motion.div
           aria-hidden="true"
           animate={{ y: [0, -15, 0], rotate: [0, 5, 0] }}
@@ -430,7 +569,7 @@ export default function Home() {
           className="pointer-events-none absolute bottom-[10%] left-[5%] h-16 w-16 rounded-full bg-beige/50 blur-2xl"
         />
 
-        <div className="mx-auto grid w-full max-w-7xl items-center gap-9 md:grid-cols-[1.05fr_0.95fr] md:gap-8 lg:gap-12">
+        <div className="relative z-10 mx-auto grid w-full max-w-7xl items-center gap-9 md:grid-cols-[1.05fr_0.95fr] md:gap-8 lg:gap-12">
           <motion.div
             variants={stagger}
             initial="hidden"
@@ -446,14 +585,14 @@ export default function Home() {
 
             <motion.h1
               variants={fadeUp}
-              className="mx-auto max-w-xl font-serif text-[2rem] leading-[1.2] tracking-tight sm:text-4xl md:mx-0 md:text-4xl lg:text-[3.25rem]"
+              className="mx-auto max-w-2xl font-serif text-[2.35rem] leading-[1.12] tracking-tight sm:text-5xl md:mx-0 md:text-[3.5rem] lg:text-[4.25rem]"
             >
               Selamat Datang di
               <motion.span
                 initial={{ opacity: 0, y: 15 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.9, delay: 0.7 }}
-                className={`${allura.className} mt-2 block text-5xl font-normal text-gold sm:text-6xl lg:text-7xl`}
+                className={`${allura.className} mt-2 block text-6xl font-normal text-gold sm:text-7xl lg:text-[5.5rem]`}
               >
                 Kanyadana.
               </motion.span>
@@ -461,7 +600,7 @@ export default function Home() {
 
             <motion.p
               variants={fadeUp}
-              className="mx-auto mt-5 max-w-md text-[12px] leading-7 text-brown/75 sm:text-[13px] md:mx-0 md:text-sm"
+              className="mx-auto mt-6 max-w-xl text-[13px] leading-8 text-brown/75 sm:text-base md:mx-0 md:text-[15px] lg:text-base"
             >
               Temukan pilihan parcel dan hampers istimewa untuk menghadirkan
               kebahagiaan dalam setiap momen. Dirangkai dengan penuh perhatian
@@ -470,7 +609,7 @@ export default function Home() {
 
             <motion.div
               variants={fadeUp}
-              className="mt-7 flex flex-wrap justify-center gap-3 md:justify-start"
+              className="mt-8 flex flex-wrap justify-center gap-3 md:justify-start"
             >
               <motion.a
                 href="#catalog"
@@ -493,49 +632,16 @@ export default function Home() {
             </motion.div>
           </motion.div>
 
-          {/* HERO IMAGE */}
+          {/* Small caption over the full-height background image */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.92, x: 30 }}
-            animate={{ opacity: 1, scale: 1, x: 0 }}
-            transition={{
-              duration: 1,
-              delay: 0.2,
-              ease: "easeOut",
-            }}
-            className="relative mx-auto w-full max-w-[290px] sm:max-w-[360px] md:max-w-[390px]"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.8 }}
+            className="relative z-10 hidden self-end pb-5 text-right md:block"
           >
-            <motion.div
-              animate={{ rotate: [2, 0.5, 2], y: [0, -5, 0] }}
-              transition={{
-                duration: 7,
-                repeat: Infinity,
-                ease: "easeInOut",
-              }}
-              className="absolute -inset-3 border border-gold/40"
-            />
-
-            <motion.div
-              whileHover={{ scale: 1.015 }}
-              transition={{ duration: 0.5 }}
-              className="relative aspect-[4/3] overflow-hidden bg-beige"
-            >
-              <Image
-                src="/images/logo-kanyadana.webp"
-                alt="KANYADANA"
-                fill
-                priority
-                className="object-contain p-8 sm:p-10"
-              />
-            </motion.div>
-
-            <motion.p
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.9 }}
-              className="mt-4 text-center font-serif text-[11px] italic tracking-[0.12em] text-brown/80 sm:text-xs sm:tracking-[0.15em]"
-            >
+            <p className="font-serif text-xs italic tracking-[0.18em] text-chocolate/70 lg:text-sm">
               Thoughtfully Made, Lovingly Given.
-            </motion.p>
+            </p>
           </motion.div>
         </div>
       </section>
@@ -543,14 +649,67 @@ export default function Home() {
       {/* CATALOG */}
       <section
         id="catalog"
-        className="scroll-mt-20 px-4 py-16 sm:px-5 sm:py-20 md:px-12"
+        className="relative z-[2] isolate scroll-mt-20 overflow-hidden px-4 py-16 sm:px-5 sm:py-20 md:px-12"
       >
+        {/* Decorative flourishes continue through the catalog section */}
+        <motion.div
+          aria-hidden="true"
+          className="pointer-events-none absolute -left-5 top-[14%] z-0 h-24 w-24 opacity-[0.19] sm:h-32 sm:w-32"
+          animate={{ rotate: [0, 22, 0], y: [0, -12, 0] }}
+          transition={{ duration: 16, repeat: Infinity, ease: "easeInOut" }}
+        >
+          <Image
+            src="/images/spiral.png"
+            alt=""
+            fill
+            className="object-contain"
+          />
+        </motion.div>
+        <motion.div
+          aria-hidden="true"
+          className="pointer-events-none absolute right-[3%] top-[30%] z-0 h-20 w-20 opacity-[0.2] sm:h-28 sm:w-28"
+          animate={{ rotate: [0, -18, 0], x: [0, 8, 0] }}
+          transition={{ duration: 13, repeat: Infinity, ease: "easeInOut" }}
+        >
+          <Image
+            src="/images/blink.png"
+            alt=""
+            fill
+            className="object-contain"
+          />
+        </motion.div>
+        <motion.div
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-[12%] left-[5%] z-0 h-16 w-16 opacity-[0.16] sm:h-24 sm:w-24"
+          animate={{ rotate: [0, -15, 0], y: [0, 10, 0] }}
+          transition={{ duration: 18, repeat: Infinity, ease: "easeInOut" }}
+        >
+          <Image
+            src="/images/blink.png"
+            alt=""
+            fill
+            className="object-contain"
+          />
+        </motion.div>
+        <motion.div
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-[8%] right-[12%] z-0 h-20 w-20 opacity-[0.17] sm:h-28 sm:w-28"
+          animate={{ rotate: [0, 20, 0], y: [0, -9, 0] }}
+          transition={{ duration: 15, repeat: Infinity, ease: "easeInOut" }}
+        >
+          <Image
+            src="/images/spiral.png"
+            alt=""
+            fill
+            className="object-contain"
+          />
+        </motion.div>
         <motion.div
           variants={stagger}
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, amount: 0.15 }}
-          className="mx-auto max-w-6xl"
+          className="relative z-10 mx-auto max-w-6xl"
         >
           <motion.div variants={fadeUp} className="mb-8 text-center sm:mb-10">
             <p className="mb-3 text-[10px] tracking-[0.3em] text-gold sm:text-xs sm:tracking-[0.35em]">
@@ -818,8 +977,34 @@ export default function Home() {
       {/* CONTACT */}
       <section
         id="contact"
-        className="scroll-mt-20 px-5 py-20 text-center sm:px-6 sm:py-24 md:px-12"
+        className="relative z-[2] isolate scroll-mt-20 overflow-hidden px-5 py-20 text-center sm:px-6 sm:py-24 md:px-12"
       >
+        <motion.div
+          aria-hidden="true"
+          className="pointer-events-none absolute left-[4%] top-[18%] h-16 w-16 opacity-[0.12] sm:h-24 sm:w-24"
+          animate={{ rotate: [0, 16, 0], y: [0, 10, 0] }}
+          transition={{ duration: 14, repeat: Infinity, ease: "easeInOut" }}
+        >
+          <Image
+            src="/images/spiral.png"
+            alt=""
+            fill
+            className="object-contain"
+          />
+        </motion.div>
+        <motion.div
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-[12%] right-[4%] h-14 w-14 opacity-[0.12] sm:h-20 sm:w-20"
+          animate={{ rotate: [0, -18, 0], y: [0, -8, 0] }}
+          transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
+        >
+          <Image
+            src="/images/blink.png"
+            alt=""
+            fill
+            className="object-contain"
+          />
+        </motion.div>
         <motion.div
           initial="hidden"
           whileInView="visible"
@@ -848,14 +1033,13 @@ export default function Home() {
             Let&apos;s Make Moments Special.
           </motion.h2>
 
-          <motion.p
+          <motion.div
             variants={fadeUp}
-            className="mx-auto mt-5 max-w-md text-xs leading-7 text-brown/70 sm:text-sm sm:leading-8"
+            className="mx-auto mt-5 flex max-w-lg flex-col gap-3 text-xs leading-7 text-brown/75 sm:text-sm sm:leading-8"
           >
-            Hubungi kami untuk informasi produk dan pemesanan parcel maupun
-            hampers. Ikuti juga media sosial KANYADANA untuk melihat koleksi dan
-            inspirasi hadiah terbaru.
-          </motion.p>
+            <p>Br. Penglumbaran Kangin Tiga, Susut, Bangli</p>
+            <p>Pesaban, Kecamatan Rendang, Kabupaten Karangasem</p>
+          </motion.div>
 
           {/* SOCIAL MEDIA BUTTONS */}
           <motion.div
@@ -930,39 +1114,6 @@ export default function Home() {
         <p className="mt-3 text-xs text-brown/60">
           Thoughtfully Made, Lovingly Given.
         </p>
-
-        {/* FOOTER SOCIAL LINKS */}
-        <div className="mt-5 flex items-center justify-center gap-5">
-          <a
-            href={SOCIAL_LINKS.instagram}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Instagram KANYADANA"
-            className="text-brown/60 transition hover:text-gold"
-          >
-            <Instagram size={19} />
-          </a>
-
-          <a
-            href={SOCIAL_LINKS.facebook}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Facebook KANYADANA"
-            className="text-brown/60 transition hover:text-gold"
-          >
-            <Facebook size={19} />
-          </a>
-
-          <a
-            href={SOCIAL_LINKS.tiktok}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="TikTok KANYADANA"
-            className="text-brown/60 transition hover:text-gold"
-          >
-            <Music2 size={19} />
-          </a>
-        </div>
 
         <p className="mt-5 text-[10px] tracking-widest text-brown/50">
           © {new Date().getFullYear()} KANYADANA. ALL RIGHTS RESERVED.

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "KANYADANA — Hampers & Parcel",
+  title: "Kanyadana",
   description: "Temukan parcel dan hampers pilihan dari KANYADANA.",
 };
 

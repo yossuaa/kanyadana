@@ -53,3 +53,10 @@ button {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Font Avenir khusus Navbar */
+header,
+header nav,
+header nav a {
+  font-family: "Avenir Next", Avenir, "Segoe UI", sans-serif;
+}
