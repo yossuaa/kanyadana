@@ -335,8 +335,9 @@ export default function Home() {
     // Batasi titik tengah produk ke area kayu di dalam bingkai papan.
     // Nilai batas memberi ruang untuk gambar dan tombol hapus.
     const isMobile = window.matchMedia("(max-width: 639px)").matches;
-    const halfItemWidth = ((isMobile ? 24 : 29) / rect.width) * 100;
-    const halfItemHeight = ((isMobile ? 24 : 29) / rect.height) * 100;
+    // Setengah ukuran item agar seluruh gambar tetap berada di dalam papan.
+    const halfItemWidth = ((isMobile ? 30 : 36) / rect.width) * 100;
+    const halfItemHeight = ((isMobile ? 30 : 36) / rect.height) * 100;
 
     const minX = Math.max(10, 8 + halfItemWidth);
     const maxX = Math.min(90, 92 - halfItemWidth);
@@ -374,10 +375,20 @@ export default function Home() {
       `*Total: ${money(total)}*\n\n` +
       `Mohon informasi ketersediaan produk dan proses selanjutnya. Terima kasih.`;
 
-    window.open(
+    const whatsappWindow = window.open(
       `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`,
       "_blank",
     );
+
+    // Kosongkan keranjang hanya jika WhatsApp berhasil dibuka.
+    // Pesan tetap perlu dikirim manual oleh pelanggan di WhatsApp.
+    if (whatsappWindow) {
+      setCart([]);
+      setBoardItems([]);
+      setQuantityDrafts({});
+      setDrawer(false);
+      setInvoice(false);
+    }
   }
 
   return (
@@ -972,7 +983,7 @@ export default function Home() {
                         moveBoardItem(item.instanceId, event);
                       }
                     }}
-                    className="absolute z-10 flex h-[48px] w-[48px] cursor-grab items-center justify-center active:cursor-grabbing sm:h-[58px] sm:w-[58px]"
+                    className="absolute z-10 flex h-[60px] w-[60px] cursor-grab items-center justify-center active:cursor-grabbing sm:h-[72px] sm:w-[72px]"
                     style={{
                       transform: "translate(-50%, -50%)",
                     }}
