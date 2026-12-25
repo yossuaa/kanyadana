@@ -500,7 +500,7 @@ export default function Home() {
             fill
             priority
             sizes="100vw"
-            className="object-cover object-[58%_center] opacity-[0.34] [mask-image:linear-gradient(to_bottom,transparent_0%,black_10%,black_76%,transparent_100%)] md:object-center md:opacity-100 md:[mask-image:linear-gradient(to_right,transparent_0%,rgba(0,0,0,0.12)_8%,black_38%,black_100%)]"
+            className="object-cover object-[58%_center] brightness-[0.62] contrast-[1.12] saturate-[0.9] opacity-[0.42] [mask-image:linear-gradient(to_bottom,transparent_0%,black_10%,black_76%,transparent_100%)] md:object-center md:opacity-100 md:[mask-image:linear-gradient(to_right,transparent_0%,rgba(0,0,0,0.12)_8%,black_38%,black_100%)]"
           />
           <div className="absolute inset-0 bg-gradient-to-b from-cream/75 via-cream/35 to-cream/95 md:bg-gradient-to-r md:from-cream md:via-cream/45 md:to-transparent" />
           <div className="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-b from-transparent via-cream/65 to-cream md:h-44" />
@@ -637,14 +637,14 @@ export default function Home() {
 
             <motion.h1
               variants={fadeUp}
-              className="mx-auto max-w-2xl font-serif text-[2.35rem] leading-[1.12] tracking-tight sm:text-5xl md:mx-0 md:text-[3.5rem] lg:text-[4.25rem]"
+              className="mx-auto max-w-2xl font-serif text-[2.35rem] font-semibold leading-[1.12] tracking-tight text-[#38251b] [text-shadow:0_1px_10px_rgba(255,250,242,0.55)] sm:text-5xl md:mx-0 md:text-[3.5rem] lg:text-[4.25rem]"
             >
               Selamat Datang di
               <motion.span
                 initial={{ opacity: 0, y: 15 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.9, delay: 0.7 }}
-                className={`${allura.className} mt-2 block text-6xl font-normal text-gold sm:text-7xl lg:text-[5.5rem]`}
+                className={`${allura.className} mt-2 block text-6xl font-normal text-[#a66b27] [text-shadow:0_2px_12px_rgba(255,248,235,0.8)] sm:text-7xl lg:text-[5.5rem]`}
               >
                 Kanyadana.
               </motion.span>
@@ -652,7 +652,7 @@ export default function Home() {
 
             <motion.p
               variants={fadeUp}
-              className="mx-auto mt-6 max-w-xl text-[13px] leading-8 text-brown/75 sm:text-base md:mx-0 md:text-[15px] lg:text-base"
+              className="mx-auto mt-6 max-w-xl text-[13px] font-medium leading-8 text-[#493326] [text-shadow:0_1px_8px_rgba(255,250,242,0.7)] sm:text-base md:mx-0 md:text-[15px] lg:text-base"
             >
               Temukan pilihan Salin Sok dan hampers istimewa untuk menghadirkan
               kebahagiaan dalam setiap momen. Dirangkai dengan penuh perhatian
