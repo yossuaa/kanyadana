@@ -168,30 +168,39 @@ export default function Home() {
     });
 
     setBoardItems((current) => {
-      // Susun produk otomatis pada slot yang masih kosong di dalam papan.
-      // Posisi dibuat dengan jarak aman agar ukuran gambar tidak melewati tepi.
-      const columns = [18, 34, 50, 66, 82];
-      const rows = [33, 50, 67];
-      const occupiedSlots = new Set(
-        current.map((item) => `${item.x}-${item.y}`),
+      // Tempatkan produk pada slot grid agar tidak bertumpuk.
+      // Grid 4 kolom x 4 baris berada di area dalam papan.
+      const slots = [
+        { x: 17, y: 25 },
+        { x: 39, y: 25 },
+        { x: 61, y: 25 },
+        { x: 83, y: 25 },
+        { x: 17, y: 42 },
+        { x: 39, y: 42 },
+        { x: 61, y: 42 },
+        { x: 83, y: 42 },
+        { x: 17, y: 58 },
+        { x: 39, y: 58 },
+        { x: 61, y: 58 },
+        { x: 83, y: 58 },
+        { x: 17, y: 75 },
+        { x: 39, y: 75 },
+        { x: 61, y: 75 },
+        { x: 83, y: 75 },
+      ];
+
+      const freeSlot = slots.find(
+        (slot) =>
+          !current.some(
+            (item) =>
+              Math.abs(item.x - slot.x) < 9 && Math.abs(item.y - slot.y) < 8,
+          ),
       );
 
-      let position = { x: 50, y: 50 };
-      let foundSlot = false;
+      // Jika seluruh slot terisi, tempatkan pada slot berikutnya;
+      // pesanan tetap masuk ke keranjang seperti biasa.
+      const position = freeSlot ?? slots[current.length % slots.length];
 
-      for (const y of rows) {
-        for (const x of columns) {
-          if (!occupiedSlots.has(`${x}-${y}`)) {
-            position = { x, y };
-            foundSlot = true;
-            break;
-          }
-        }
-        if (foundSlot) break;
-      }
-
-      // Jika seluruh slot terpakai, gunakan slot tengah sebagai posisi awal;
-      // pengguna tetap dapat menggeser produk setelahnya.
       return [
         ...current,
         {
@@ -323,16 +332,16 @@ export default function Home() {
     const x = ((event.clientX - rect.left) / rect.width) * 100;
     const y = ((event.clientY - rect.top) / rect.height) * 100;
 
-    // Batasi titik tengah berdasarkan setengah ukuran produk agar seluruh
-    // gambar dan tombol hapus tetap berada di dalam area papan.
-    const itemSize = window.matchMedia("(min-width: 640px)").matches ? 90 : 65;
-    const halfWidth = (itemSize / 2 / rect.width) * 100;
-    const halfHeight = (itemSize / 2 / rect.height) * 100;
+    // Batasi titik tengah produk ke area kayu di dalam bingkai papan.
+    // Nilai batas memberi ruang untuk gambar dan tombol hapus.
+    const isMobile = window.matchMedia("(max-width: 639px)").matches;
+    const halfItemWidth = ((isMobile ? 16 : 22) / rect.width) * 100;
+    const halfItemHeight = ((isMobile ? 16 : 22) / rect.height) * 100;
 
-    const minX = 8 + halfWidth;
-    const maxX = 92 - halfWidth;
-    const minY = 12 + halfHeight;
-    const maxY = 88 - halfHeight;
+    const minX = Math.max(12, 8 + halfItemWidth);
+    const maxX = Math.min(88, 92 - halfItemWidth);
+    const minY = Math.max(23, 18 + halfItemHeight);
+    const maxY = Math.min(77, 82 - halfItemHeight);
 
     setBoardItems((current) =>
       current.map((item) =>
@@ -634,7 +643,7 @@ export default function Home() {
               variants={fadeUp}
               className="mx-auto mt-6 max-w-xl text-[13px] leading-8 text-brown/75 sm:text-base md:mx-0 md:text-[15px] lg:text-base"
             >
-              Temukan pilihan parcel dan hampers istimewa untuk menghadirkan
+              Temukan pilihan Salin Sok dan hampers istimewa untuk menghadirkan
               kebahagiaan dalam setiap momen. Dirangkai dengan penuh perhatian
               untuk orang-orang yang berarti.
             </motion.p>
@@ -760,7 +769,7 @@ export default function Home() {
           >
             {[
               { id: "semua", label: "Semua Produk" },
-              { id: "parcel", label: "Parcel" },
+              { id: "parcel", label: "Salin Sok" },
               { id: "hampers", label: "Hampers" },
             ].map((item) => (
               <motion.button
@@ -879,7 +888,9 @@ export default function Home() {
                           transition={{ delay: 0.2 }}
                           className="absolute left-2 top-2 bg-ivory/90 px-2 py-1.5 text-[8px] uppercase tracking-widest backdrop-blur-sm sm:left-3 sm:top-3 sm:px-2.5 sm:text-[9px]"
                         >
-                          {product.category}
+                          {product.category === "parcel"
+                            ? "Salin Sok"
+                            : "Hampers"}
                         </motion.span>
                       </div>
 
@@ -925,7 +936,7 @@ export default function Home() {
             >
               <Image
                 src="/images/papan.png"
-                alt="Papan susun parcel dan hampers"
+                alt="Papan susun Salin Sok dan hampers"
                 fill
                 unoptimized
                 priority
@@ -938,21 +949,15 @@ export default function Home() {
                     key={item.instanceId}
                     initial={{
                       opacity: 0,
-                      scale: 0.2,
-                      y: -35,
-                    }}
-                    animate={{
-                      opacity: 1,
-                      scale: 1,
-                      y: 0,
                       left: `${item.x}%`,
                       top: `${item.y}%`,
                     }}
-                    exit={{
-                      opacity: 0,
-                      scale: 0.2,
-                      y: 20,
+                    animate={{
+                      opacity: 1,
+                      left: `${item.x}%`,
+                      top: `${item.y}%`,
                     }}
+                    exit={{ opacity: 0 }}
                     transition={{
                       type: "spring",
                       stiffness: 280,
@@ -967,12 +972,10 @@ export default function Home() {
                         moveBoardItem(item.instanceId, event);
                       }
                     }}
-                    className="absolute z-10 flex h-[65px] w-[65px] cursor-grab items-center justify-center active:cursor-grabbing sm:h-[90px] sm:w-[90px]"
+                    className="absolute z-10 flex h-[32px] w-[32px] cursor-grab items-center justify-center active:cursor-grabbing sm:h-[44px] sm:w-[44px]"
                     style={{
                       transform: "translate(-50%, -50%)",
                     }}
-                    whileHover={{ scale: 1.12 }}
-                    whileTap={{ scale: 1.08 }}
                   >
                     <Image
                       src={item.product.image_url}
