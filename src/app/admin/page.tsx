@@ -333,7 +333,7 @@ export default function AdminPage() {
   if (!isAdmin) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-[#f7f4ee] px-4 py-8 text-[#38291f]">
-        <div className="w-full max-w-[370px] border border-[#e8dfd2] bg-[#fffdf9] p-6 shadow-sm sm:p-7">
+        <div className="w-full max-w-[370px] border border-[#e8dfd2] bg-[#fffdf9] p-5 shadow-sm sm:p-7">
           <div className="mb-6 text-center">
             <p className="font-serif text-[25px] tracking-[0.16em]">
               KANYADANA
@@ -425,9 +425,9 @@ export default function AdminPage() {
         </div>
       </header>
 
-      <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 sm:py-7 lg:px-8">
+      <div className="mx-auto max-w-7xl px-3 py-4 sm:px-6 sm:py-7 lg:px-8">
         {/* PAGE TITLE */}
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="mb-1 text-[10px] tracking-[0.2em] text-[#a78a60]">
               OVERVIEW
@@ -465,7 +465,7 @@ export default function AdminPage() {
               <Package size={18} />
             </div>
             <div>
-              <p className="text-[10px] text-[#897766]">Produk Parcel</p>
+              <p className="text-[10px] text-[#897766]">Produk Salin Sok</p>
               <p className="mt-0.5 text-xl font-semibold">{parcelCount}</p>
             </div>
           </div>
@@ -483,7 +483,7 @@ export default function AdminPage() {
 
         {/* PRODUCT SECTION */}
         <section className="border border-[#e9e0d4] bg-[#fffdf9]">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#eee6da] px-4 py-3.5 sm:px-5">
+          <div className="flex flex-col items-stretch justify-between gap-3 border-b border-[#eee6da] px-4 py-3.5 sm:flex-row sm:items-center sm:px-5">
             <div>
               <h2 className="font-serif text-lg">Daftar Produk</h2>
               <p className="mt-0.5 text-[10px] text-[#897766]">
@@ -493,7 +493,7 @@ export default function AdminPage() {
 
             <button
               onClick={openAddModal}
-              className="flex items-center gap-2 bg-[#493526] px-3.5 py-2.5 text-[10px] tracking-wider text-white transition hover:bg-[#a78a60]"
+              className="flex w-full items-center justify-center gap-2 bg-[#493526] px-3.5 py-3 text-[10px] tracking-wider text-white transition hover:bg-[#a78a60] sm:w-auto sm:py-2.5"
             >
               <Plus size={14} />
               TAMBAH PRODUK
@@ -502,7 +502,7 @@ export default function AdminPage() {
 
           {/* SEARCH */}
           <div className="border-b border-[#eee6da] px-4 py-3 sm:px-5">
-            <div className="relative max-w-sm">
+            <div className="relative w-full sm:max-w-sm">
               <Search
                 size={14}
                 className="absolute left-3 top-1/2 -translate-y-1/2 text-[#9a8978]"
@@ -540,7 +540,7 @@ export default function AdminPage() {
                     key={product.id}
                     className="flex min-w-0 gap-3 border border-[#eee6da] bg-white p-3 transition hover:border-[#cdbb9f]"
                   >
-                    <div className="relative h-[86px] w-[86px] shrink-0 overflow-hidden bg-[#f1ece4]">
+                    <div className="relative h-[76px] w-[76px] shrink-0 overflow-hidden bg-[#f1ece4] sm:h-[86px] sm:w-[86px]">
                       {product.image_url ? (
                         <Image
                           src={product.image_url}
@@ -560,7 +560,9 @@ export default function AdminPage() {
                     <div className="flex min-w-0 flex-1 flex-col justify-between">
                       <div className="min-w-0">
                         <span className="inline-block bg-[#f3ede3] px-2 py-1 text-[8px] uppercase tracking-wider text-[#92734f]">
-                          {product.category}
+                          {product.category === "parcel"
+                            ? "Salin Sok"
+                            : "Hampers"}
                         </span>
 
                         <h3 className="mt-1.5 truncate font-serif text-sm">
@@ -581,7 +583,7 @@ export default function AdminPage() {
                       <div className="mt-2 flex items-center gap-2">
                         <button
                           onClick={() => openEditModal(product)}
-                          className="flex items-center gap-1 border border-[#e8dfd3] px-2 py-1.5 text-[9px] transition hover:bg-[#f3ede3]"
+                          className="flex flex-1 items-center justify-center gap-1 border border-[#e8dfd3] px-2 py-2 text-[9px] transition hover:bg-[#f3ede3] sm:flex-none sm:py-1.5"
                         >
                           <Pencil size={11} />
                           Edit
@@ -589,7 +591,7 @@ export default function AdminPage() {
 
                         <button
                           onClick={() => deleteProduct(product)}
-                          className="flex items-center gap-1 border border-[#eadada] px-2 py-1.5 text-[9px] text-[#a44f48] transition hover:bg-[#fbefed]"
+                          className="flex flex-1 items-center justify-center gap-1 border border-[#eadada] px-2 py-2 text-[9px] text-[#a44f48] transition hover:bg-[#fbefed] sm:flex-none sm:py-1.5"
                         >
                           <Trash2 size={11} />
                           Hapus
@@ -614,7 +616,7 @@ export default function AdminPage() {
       {/* PRODUCT MODAL */}
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/40 px-3 py-5 backdrop-blur-[2px]">
-          <div className="my-auto w-full max-w-[460px] border border-[#e9e0d4] bg-[#fffdf9] shadow-2xl">
+          <div className="my-auto max-h-[calc(100dvh-2rem)] w-full max-w-[460px] overflow-y-auto border border-[#e9e0d4] bg-[#fffdf9] shadow-2xl">
             <div className="flex items-center justify-between border-b border-[#eee6da] px-4 py-3.5 sm:px-5">
               <div>
                 <h2 className="font-serif text-lg">
@@ -691,7 +693,7 @@ export default function AdminPage() {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   required
-                  placeholder="Contoh: Hampers Premium"
+                  placeholder="Contoh: Salin Sok Premium"
                   className="w-full border border-[#e5ddd1] bg-white px-3 py-2.5 text-xs outline-none focus:border-[#a78a60]"
                 />
               </div>
@@ -721,7 +723,7 @@ export default function AdminPage() {
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   rows={3}
-                  placeholder="Contoh: Parcel spesial berisi aneka makanan dan minuman pilihan, cocok untuk hadiah keluarga."
+                  placeholder="Contoh: Salin Sok spesial berisi aneka makanan dan minuman pilihan, cocok untuk hadiah keluarga."
                   className="w-full resize-none border border-[#e5ddd1] bg-white px-3 py-2.5 text-xs leading-relaxed outline-none focus:border-[#a78a60]"
                 />
                 <p className="mt-1 text-[9px] text-[#897766]">
@@ -741,7 +743,7 @@ export default function AdminPage() {
                   }
                   className="w-full border border-[#e5ddd1] bg-white px-3 py-2.5 text-xs outline-none focus:border-[#a78a60]"
                 >
-                  <option value="parcel">Parcel</option>
+                  <option value="parcel">Salin Sok</option>
                   <option value="hampers">Hampers</option>
                 </select>
               </div>
@@ -784,7 +786,7 @@ export default function AdminPage() {
 
       {/* NOTIFICATION */}
       {notice && (
-        <div className="fixed bottom-4 right-4 z-[70] flex max-w-[calc(100vw-32px)] items-center gap-2 border border-[#e8dfd3] bg-[#fffdf9] px-4 py-3 text-xs text-[#493526] shadow-lg">
+        <div className="fixed bottom-4 left-4 right-4 z-[70] mx-auto flex max-w-[420px] items-center gap-2 border border-[#e8dfd3] bg-[#fffdf9] px-3 py-3 text-xs text-[#493526] shadow-lg sm:left-auto sm:right-4 sm:mx-0 sm:px-4">
           {notice.type === "success" ? (
             <CheckCircle2 size={16} className="shrink-0 text-[#71845e]" />
           ) : (
