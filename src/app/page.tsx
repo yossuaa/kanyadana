@@ -335,13 +335,13 @@ export default function Home() {
     // Batasi titik tengah produk ke area kayu di dalam bingkai papan.
     // Nilai batas memberi ruang untuk gambar dan tombol hapus.
     const isMobile = window.matchMedia("(max-width: 639px)").matches;
-    const halfItemWidth = ((isMobile ? 16 : 22) / rect.width) * 100;
-    const halfItemHeight = ((isMobile ? 16 : 22) / rect.height) * 100;
+    const halfItemWidth = ((isMobile ? 24 : 29) / rect.width) * 100;
+    const halfItemHeight = ((isMobile ? 24 : 29) / rect.height) * 100;
 
-    const minX = Math.max(12, 8 + halfItemWidth);
-    const maxX = Math.min(88, 92 - halfItemWidth);
-    const minY = Math.max(23, 18 + halfItemHeight);
-    const maxY = Math.min(77, 82 - halfItemHeight);
+    const minX = Math.max(10, 8 + halfItemWidth);
+    const maxX = Math.min(90, 92 - halfItemWidth);
+    const minY = Math.max(20, 8 + halfItemHeight);
+    const maxY = Math.min(80, 92 - halfItemHeight);
 
     setBoardItems((current) =>
       current.map((item) =>
@@ -972,7 +972,7 @@ export default function Home() {
                         moveBoardItem(item.instanceId, event);
                       }
                     }}
-                    className="absolute z-10 flex h-[32px] w-[32px] cursor-grab items-center justify-center active:cursor-grabbing sm:h-[44px] sm:w-[44px]"
+                    className="absolute z-10 flex h-[48px] w-[48px] cursor-grab items-center justify-center active:cursor-grabbing sm:h-[58px] sm:w-[58px]"
                     style={{
                       transform: "translate(-50%, -50%)",
                     }}
