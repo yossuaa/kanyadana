@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { Allura } from "next/font/google";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import {
   ShoppingBag,
   Instagram,
@@ -357,6 +358,7 @@ export default function Home() {
     );
   }
 
+  // FUNGSI WHATSAPP - DIPERBAIKI
   function sendWA() {
     if (cart.length === 0) return;
 
@@ -375,20 +377,23 @@ export default function Home() {
       `*Total: ${money(total)}*\n\n` +
       `Mohon informasi ketersediaan produk dan proses selanjutnya. Terima kasih.`;
 
-    const whatsappWindow = window.open(
-      `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`,
-      "_blank",
-    );
+    const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+      message,
+    )}`;
 
-    // Kosongkan keranjang hanya jika WhatsApp berhasil dibuka.
-    // Pesan tetap perlu dikirim manual oleh pelanggan di WhatsApp.
-    if (whatsappWindow) {
+    // Kosongkan keranjang terlebih dahulu agar perubahan langsung diterapkan,
+    // termasuk ketika WhatsApp dibuka melalui aplikasi di HP.
+    flushSync(() => {
       setCart([]);
       setBoardItems([]);
       setQuantityDrafts({});
       setDrawer(false);
       setInvoice(false);
-    }
+    });
+
+    // Buka WhatsApp setelah keranjang dikosongkan.
+    // Pelanggan tetap perlu mengirim pesan secara manual.
+    window.open(whatsappUrl, "_blank");
   }
 
   return (
