@@ -168,15 +168,36 @@ export default function Home() {
     });
 
     setBoardItems((current) => {
-      const index = current.length;
+      // Susun produk otomatis pada slot yang masih kosong di dalam papan.
+      // Posisi dibuat dengan jarak aman agar ukuran gambar tidak melewati tepi.
+      const columns = [18, 34, 50, 66, 82];
+      const rows = [33, 50, 67];
+      const occupiedSlots = new Set(
+        current.map((item) => `${item.x}-${item.y}`),
+      );
 
+      let position = { x: 50, y: 50 };
+      let foundSlot = false;
+
+      for (const y of rows) {
+        for (const x of columns) {
+          if (!occupiedSlots.has(`${x}-${y}`)) {
+            position = { x, y };
+            foundSlot = true;
+            break;
+          }
+        }
+        if (foundSlot) break;
+      }
+
+      // Jika seluruh slot terpakai, gunakan slot tengah sebagai posisi awal;
+      // pengguna tetap dapat menggeser produk setelahnya.
       return [
         ...current,
         {
-          instanceId: `${product.id}-${Date.now()}-${index}`,
+          instanceId: `${product.id}-${Date.now()}-${current.length}`,
           product,
-          x: 25 + ((index * 17) % 55),
-          y: 35 + ((index * 13) % 35),
+          ...position,
         },
       ];
     });
@@ -298,22 +319,28 @@ export default function Home() {
     if (!board) return;
 
     const rect = board.getBoundingClientRect();
-    const itemRect = event.currentTarget.getBoundingClientRect();
 
     const x = ((event.clientX - rect.left) / rect.width) * 100;
     const y = ((event.clientY - rect.top) / rect.height) * 100;
 
-    // Keep the whole product image inside the board, not just its center.
-    const halfWidth = (itemRect.width / 2 / rect.width) * 100;
-    const halfHeight = (itemRect.height / 2 / rect.height) * 100;
+    // Batasi titik tengah berdasarkan setengah ukuran produk agar seluruh
+    // gambar dan tombol hapus tetap berada di dalam area papan.
+    const itemSize = window.matchMedia("(min-width: 640px)").matches ? 90 : 65;
+    const halfWidth = (itemSize / 2 / rect.width) * 100;
+    const halfHeight = (itemSize / 2 / rect.height) * 100;
+
+    const minX = 8 + halfWidth;
+    const maxX = 92 - halfWidth;
+    const minY = 12 + halfHeight;
+    const maxY = 88 - halfHeight;
 
     setBoardItems((current) =>
       current.map((item) =>
         item.instanceId === instanceId
           ? {
               ...item,
-              x: Math.max(halfWidth, Math.min(100 - halfWidth, x)),
-              y: Math.max(halfHeight, Math.min(100 - halfHeight, y)),
+              x: Math.max(minX, Math.min(maxX, x)),
+              y: Math.max(minY, Math.min(maxY, y)),
             }
           : item,
       ),
@@ -338,19 +365,10 @@ export default function Home() {
       `*Total: ${money(total)}*\n\n` +
       `Mohon informasi ketersediaan produk dan proses selanjutnya. Terima kasih.`;
 
-    const whatsappWindow = window.open(
+    window.open(
       `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`,
       "_blank",
     );
-
-    // Reset the order only after the WhatsApp page has opened successfully.
-    if (!whatsappWindow) return;
-
-    setCart([]);
-    setBoardItems([]);
-    setQuantityDrafts({});
-    setInvoice(false);
-    setDrawer(false);
   }
 
   return (
@@ -462,7 +480,7 @@ export default function Home() {
             fill
             priority
             sizes="100vw"
-            className="object-cover object-[58%_center] opacity-[0.34] brightness-[0.72] [mask-image:linear-gradient(to_bottom,transparent_0%,black_10%,black_76%,transparent_100%)] md:object-center md:opacity-100 md:brightness-[0.72] md:[mask-image:linear-gradient(to_right,transparent_0%,rgba(0,0,0,0.12)_8%,black_38%,black_100%)]"
+            className="object-cover object-[58%_center] opacity-[0.34] [mask-image:linear-gradient(to_bottom,transparent_0%,black_10%,black_76%,transparent_100%)] md:object-center md:opacity-100 md:[mask-image:linear-gradient(to_right,transparent_0%,rgba(0,0,0,0.12)_8%,black_38%,black_100%)]"
           />
           <div className="absolute inset-0 bg-gradient-to-b from-cream/75 via-cream/35 to-cream/95 md:bg-gradient-to-r md:from-cream md:via-cream/45 md:to-transparent" />
           <div className="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-b from-transparent via-cream/65 to-cream md:h-44" />
@@ -616,7 +634,7 @@ export default function Home() {
               variants={fadeUp}
               className="mx-auto mt-6 max-w-xl text-[13px] leading-8 text-brown/75 sm:text-base md:mx-0 md:text-[15px] lg:text-base"
             >
-              Temukan pilihan Salin Sok dan hampers istimewa untuk menghadirkan
+              Temukan pilihan parcel dan hampers istimewa untuk menghadirkan
               kebahagiaan dalam setiap momen. Dirangkai dengan penuh perhatian
               untuk orang-orang yang berarti.
             </motion.p>
@@ -742,7 +760,7 @@ export default function Home() {
           >
             {[
               { id: "semua", label: "Semua Produk" },
-              { id: "parcel", label: "Salin Sok" },
+              { id: "parcel", label: "Parcel" },
               { id: "hampers", label: "Hampers" },
             ].map((item) => (
               <motion.button
@@ -861,9 +879,7 @@ export default function Home() {
                           transition={{ delay: 0.2 }}
                           className="absolute left-2 top-2 bg-ivory/90 px-2 py-1.5 text-[8px] uppercase tracking-widest backdrop-blur-sm sm:left-3 sm:top-3 sm:px-2.5 sm:text-[9px]"
                         >
-                          {product.category === "parcel"
-                            ? "Salin Sok"
-                            : "Hampers"}
+                          {product.category}
                         </motion.span>
                       </div>
 
@@ -904,12 +920,12 @@ export default function Home() {
           <div className="mt-10 flex justify-center sm:mt-12">
             <div
               ref={boardRef}
-              className="relative w-full max-w-[520px] touch-none overflow-hidden"
+              className="relative w-full max-w-[520px] touch-none"
               style={{ aspectRatio: "16 / 7" }}
             >
               <Image
                 src="/images/papan.png"
-                alt="Papan susun Salin Sok dan hampers"
+                alt="Papan susun parcel dan hampers"
                 fill
                 unoptimized
                 priority
@@ -1410,7 +1426,7 @@ export default function Home() {
                 className="mt-7 flex w-full items-center justify-center gap-3 bg-chocolate py-4 text-[10px] tracking-widest text-white transition hover:bg-gold sm:text-xs"
               >
                 <MessageCircle size={17} />
-                ORDER NOW
+                LANJUTKAN KE WHATSAPP
               </motion.button>
 
               <motion.button
