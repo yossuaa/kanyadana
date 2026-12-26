@@ -1445,7 +1445,7 @@ export default function Home() {
                 className="mt-7 flex w-full items-center justify-center gap-3 bg-chocolate py-4 text-[10px] tracking-widest text-white transition hover:bg-gold sm:text-xs"
               >
                 <MessageCircle size={17} />
-                LANJUTKAN KE WHATSAPP
+                ORDER NOW
               </motion.button>
 
               <motion.button
