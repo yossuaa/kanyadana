@@ -659,7 +659,7 @@ export default function Home() {
               variants={fadeUp}
               className="mx-auto mt-6 max-w-xl text-[13px] font-medium leading-8 text-[#493326] [text-shadow:0_1px_8px_rgba(255,250,242,0.7)] sm:text-base md:mx-0 md:text-[15px] lg:text-base"
             >
-              Temukan pilihan Salin Sok dan hampers istimewa untuk menghadirkan
+              Pilihan Salin Sok dan hampers istimewa untuk menghadirkan
               kebahagiaan dalam setiap momen. Dirangkai dengan penuh perhatian
               untuk orang-orang yang berarti.
             </motion.p>
