@@ -644,7 +644,7 @@ export default function Home() {
               variants={fadeUp}
               className="mx-auto max-w-2xl font-serif text-[2.35rem] font-semibold leading-[1.12] tracking-tight text-[#38251b] [text-shadow:0_1px_10px_rgba(255,250,242,0.55)] sm:text-5xl md:mx-0 md:text-[3.5rem] lg:text-[4.25rem]"
             >
-              Selamat Datang di
+              Temukan Bingkisan Penuh Arti bersama
               <motion.span
                 initial={{ opacity: 0, y: 15 }}
                 animate={{ opacity: 1, y: 0 }}
